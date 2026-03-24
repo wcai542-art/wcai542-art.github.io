@@ -1,0 +1,259 @@
+:root {
+    --bg-color: #f1f5f9;
+    --board-bg: #e2a74c; /* 木製棋盤顏色 */
+    --line-color: #3b2818;
+    --text-color: #1e293b;
+    --primary-color: #3b82f6;
+    --hover-color: #2563eb;
+    --cell-size: 32px;
+}
+
+/* 手機版 RWD 調整格子大小 */
+@media (max-width: 560px) {
+    :root {
+        --cell-size: 5.8vw;
+    }
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, 'Microsoft JhengHei', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px 10px;
+}
+
+.container {
+    background: white;
+    padding: 25px 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+}
+
+header h1 {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+    color: #0f172a;
+    letter-spacing: 2px;
+}
+
+.instructions {
+    color: #64748b;
+    margin-bottom: 25px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.status-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding: 15px 20px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.status-text {
+    font-size: 1.15rem;
+    font-weight: bold;
+}
+
+#current-player {
+    transition: color 0.3s ease;
+}
+
+.black-turn {
+    color: #1a202c;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+.white-turn {
+    color: #94a3b8;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+.winner-text {
+    color: #ef4444;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.restart-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+}
+
+.restart-btn:hover {
+    background-color: var(--hover-color);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px -1px rgba(59, 130, 246, 0.3);
+}
+
+.restart-btn:active {
+    transform: translateY(0);
+}
+
+/* 棋盤區域 */
+.board-wrapper {
+    display: flex;
+    justify-content: center;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(15, var(--cell-size));
+    grid-template-rows: repeat(15, var(--cell-size));
+    background-color: var(--board-bg);
+    border: 3px solid var(--line-color);
+    padding: calc(var(--cell-size) * 0.2);
+    border-radius: 4px;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.2);
+}
+
+.cell {
+    width: var(--cell-size);
+    height: var(--cell-size);
+    position: relative;
+    cursor: pointer;
+    /* 移除手機端點擊的高亮，採用我們自己的特效 */
+    -webkit-tap-highlight-color: transparent; 
+}
+
+/* 網格線 (利用絕對定位放置在每個格子中) */
+.cross-h, .cross-v {
+    position: absolute;
+    background-color: var(--line-color);
+    z-index: 1;
+}
+
+.cross-h {
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    transform: translateY(-50%);
+}
+
+.cross-v {
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 100%;
+    transform: translateX(-50%);
+}
+
+/* 處理棋盤邊緣格子的線不突出棋盤 */
+.cell.top .cross-v { top: 50%; height: 50%; }
+.cell.bottom .cross-v { top: 0; height: 50%; }
+.cell.left .cross-h { left: 50%; width: 50%; }
+.cell.right .cross-h { left: 0; width: 50%; }
+
+/* 繪製星位 (天元與四個星) */
+.cell.star-point::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background-color: var(--line-color);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+/* 棋子 */
+.piece {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: calc(var(--cell-size) * 0.85);
+    height: calc(var(--cell-size) * 0.85);
+    border-radius: 50%;
+    z-index: 2;
+    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s;
+    opacity: 0;
+}
+
+/* 黑子樣式 */
+.cell.black .piece {
+    background: radial-gradient(circle at 35% 35%, #555, #111);
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+}
+
+/* 白子樣式 */
+.cell.white .piece {
+    background: radial-gradient(circle at 35% 35%, #fff, #d4d4d4);
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+}
+
+/* 最新落子提示框 */
+.piece::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.cell.last-move.black .piece::after {
+    border-color: rgba(255, 255, 255, 0.7);
+    opacity: 1;
+}
+
+.cell.last-move.white .piece::after {
+    border-color: rgba(0, 0, 0, 0.5);
+    opacity: 1;
+}
+
+/* 懸浮效果提示，僅在支援 hover 的設備啟用 */
+@media (hover: hover) {
+    .board.turn-black .cell:not(.black):not(.white):hover .piece {
+        background: #000;
+        opacity: 0.2;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    .board.turn-white .cell:not(.black):not(.white):hover .piece {
+        background: #fff;
+        opacity: 0.4;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
